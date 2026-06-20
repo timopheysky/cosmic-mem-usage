@@ -5,9 +5,8 @@ from pathlib import Path
 from pickle import load
 
 
-def main(object_path: str, mcu: str):
-    toolchain_path = 'C:\\Program Files (x86)\\COSMIC\\FSE_Compilers\\CXSTM8'
-    cobj_path = f'{toolchain_path}\\cobj.exe'
+def main(object_path: str, mcu: str, toolchain_path: str):
+    cobj_path = str(Path(toolchain_path) / 'cobj.exe')
 
     try:
         cobj_result = subprocess.run([cobj_path, '-n', object_path],
@@ -92,10 +91,13 @@ def args_init():
     args = argparse.ArgumentParser(description='Input args')
     args.add_argument('-o', '--object', required=False, default='', type=str, help='input dir to file')
     args.add_argument('-m', '--mcu', default='stm8s207k8', type=str, help='input mcu')
+    args.add_argument('-t', '--toolchain-path',
+                      default='C:\\Program Files (x86)\\COSMIC\\FSE_Compilers\\CXSTM8',
+                      type=str, help='path to COSMIC CXSTM8 toolchain')
     args_out = args.parse_args()
-    return args_out.object, args_out.mcu
+    return args_out.object, args_out.mcu, args_out.toolchain_path
 
 
 if __name__ == '__main__':
-    object_file_path, mcu_name = args_init()
-    main(object_file_path, mcu_name)
+    object_file_path, mcu_name, cosmic_toolchain_path = args_init()
+    main(object_file_path, mcu_name, cosmic_toolchain_path)
